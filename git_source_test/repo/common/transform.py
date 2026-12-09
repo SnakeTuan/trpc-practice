@@ -1,13 +1,13 @@
 """Transformations used by jobs/with_import.py.
 
 Every function only builds DataFrame expressions, so it runs on the driver.
-A Python UDF that imports `common` would fail on the executors, which do not
+A Python UDF that imports this package would fail on the executors, which do not
 get the repo on their PYTHONPATH.
 """
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
-from common.data import SCHEMA, sample_rows
+from .data import SCHEMA, sample_rows
 
 VAT_RATE = 0.1
 

@@ -1,7 +1,8 @@
 """Task 2: a file that imports functions from another folder of the repo.
 
-`common/` sits at the repo root, not next to this file, so the import only works
-when the init container put <fileset_base> on the driver's PYTHONPATH.
+The init container puts the repo root (<fileset_base>) on the driver's PYTHONPATH,
+so imports are written from the repo root: this repo keeps the code under
+git_source_test/repo/, hence `git_source_test.repo.common`.
 """
 import os
 import sys
@@ -11,8 +12,8 @@ from pyspark.sql import SparkSession
 print(f"[with_import] PYTHONPATH = {os.environ.get('PYTHONPATH', '')}")
 print(f"[with_import] sys.path = {sys.path}")
 
-import common.transform as transform  # noqa: E402
-from common.data import sample_rows  # noqa: E402
+import git_source_test.repo.common.transform as transform  # noqa: E402
+from git_source_test.repo.common.data import sample_rows  # noqa: E402
 
 
 def main():
