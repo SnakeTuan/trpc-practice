@@ -1,0 +1,54 @@
+# Two tasks, independent, both from the same repo (branch mode = HEAD mode).
+# Replace <...> with real values: fileset_base / head_pointer come from the repo's fileset
+# after BE pulls it; compute fields can be copied from
+# tests/unit/airflow/converter/manifest/008_git_source_etl.yml.
+project_id: <project_id>
+workflow_type: etl_airflow
+resources:
+  jobs:
+    name: git_source_test
+    schedule: "* * * 12 *"
+    max_concurrent_tasks: 2
+    tasks:
+    # Task 1: single file
+    - task_key: standalone
+      type: spark_python_task
+      source_code: fileset
+      code_path: jobs/standalone.py
+      git_source:
+        repository_id: <repository_id>
+        ref_type: branch
+        ref_value: main
+        fileset_base: fileset/<catalog>/<schema>/<repo>
+        head_pointer: fileset/<catalog>/<schema>/<repo>/HEAD
+      compute_id: <compute_id>
+      retries: 0
+      timeout_seconds: 1800
+    # Task 2: imports common/ from the repo root (needs PYTHONPATH = artifact/<fileset_base>)
+    - task_key: with_import
+      type: spark_python_task
+      source_code: fileset
+      code_path: jobs/with_import.py
+      git_source:
+        repository_id: <repository_id>
+        ref_type: branch
+        ref_value: main
+        fileset_base: fileset/<catalog>/<schema>/<repo>
+        head_pointer: fileset/<catalog>/<schema>/<repo>/HEAD
+      compute_id: <compute_id>
+      retries: 0
+      timeout_seconds: 1800
+    # Exact mode (tag/commit) variant of task 2, pinned to generation N:
+    # - task_key: with_import_tag
+    #   type: spark_python_task
+    #   source_code: fileset
+    #   code_path: fileset/<catalog>/<schema>/<repo>/g<N>/jobs/with_import.py
+    #   git_source:
+    #     repository_id: <repository_id>
+    #     ref_type: tag
+    #     ref_value: v1.0
+    #     commit_sha: <40 lowercase hex>
+    #     generation: <N>
+  job_computes:
+    <compute_id>:
+      # copy from 008_git_source_etl.yml
